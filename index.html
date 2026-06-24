@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Folio — School Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --primary: #2F80ED;
+    --primary-tint: rgba(47,128,237,0.12);
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --ink: #1F2937;
+    --muted: #6B7280;
+    --success: #21A179;
+    --warning: #F2994A;
+    --danger: #EB5757;
+    --font-display: 'Poppins', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); font-family: var(--font-body); color: var(--ink); }
+  button, input, textarea, select { font-family: var(--font-body); }
+  img, svg { display: block; }
+
+  .flex{display:flex} .items-center{align-items:center} .items-start{align-items:flex-start}
+  .justify-between{justify-content:space-between} .justify-end{justify-content:flex-end} .justify-around{justify-content:space-around} .justify-center{justify-content:center}
+  .flex-col{flex-direction:column} .flex-wrap{flex-wrap:wrap}
+  .gap-1{gap:4px} .gap-2{gap:8px} .gap-2-5{gap:10px} .gap-3{gap:12px} .gap-3-5{gap:14px}
+  .mb-1{margin-bottom:4px} .mb-2{margin-bottom:8px} .mb-3{margin-bottom:12px} .mb-4{margin-bottom:16px} .mb-5{margin-bottom:20px} .mb-6{margin-bottom:24px}
+  .text-xs{font-size:12px} .text-sm{font-size:14px} .text-lg{font-size:18px}
+  .font-medium{font-weight:500} .font-semibold{font-weight:600} .font-bold{font-weight:700}
+  .rounded-lg{border-radius:10px} .rounded-xl{border-radius:14px} .rounded-full{border-radius:999px}
+  .w-full{width:100%} .shrink-0{flex-shrink:0} .min-w-0{min-width:0}
+  .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .muted{color:var(--muted)} .ink{color:var(--ink)}
+  .display-font{font-family:var(--font-display)}
+  a{color:inherit}
+
+  .grid-stats{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:640px){.grid-stats{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1024px){.grid-stats{grid-template-columns:repeat(4,1fr)}}
+  .grid-admin-stats{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:640px){.grid-admin-stats{grid-template-columns:repeat(3,1fr)}}
+  .grid-2col{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:1024px){.grid-2col{grid-template-columns:1fr 1fr}}
+
+  .app-shell{min-height:100vh;background:var(--bg);}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-bottom:1px solid rgba(16,24,40,0.07);background:var(--surface);}
+  @media(max-width:640px){.topbar{padding:12px 16px}}
+  .logo-mark{width:36px;height:36px;border-radius:14px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;}
+  .topbar-search{display:none;align-items:center;gap:8px;flex:1;max-width:320px;padding:7px 14px;border-radius:999px;background:var(--bg);}
+  @media(min-width:640px){.topbar-search{display:flex}}
+  .topbar-search input{flex:1;background:transparent;border:none;font-size:14px;color:var(--ink);outline:none;}
+  .bell-btn{position:relative;background:var(--bg);border:none;border-radius:10px;padding:7px;cursor:pointer;color:var(--ink);}
+  .bell-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--danger);}
+  .role-btn{display:flex;align-items:center;gap:8px;background:var(--bg);border:none;border-radius:999px;padding:4px 10px 4px 4px;cursor:pointer;}
+  .avatar-chip{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+  .avatar-chip-sm{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+  .role-menu{position:absolute;right:24px;top:60px;width:220px;background:var(--surface);border:1px solid rgba(16,24,40,0.08);border-radius:14px;box-shadow:0 8px 24px rgba(16,24,40,0.12);padding:6px;z-index:50;}
+  .role-menu-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:14px;color:var(--ink);}
+  .role-menu-item.active{background:var(--primary-tint);}
+
+  .body-layout{display:flex;flex-direction:column;}
+  @media(min-width:768px){.body-layout{flex-direction:row}}
+  .sidebar-desktop{display:none;flex-direction:column;width:224px;flex-shrink:0;padding:20px 12px 0;background:var(--surface);border-right:1px solid rgba(16,24,40,0.06);gap:4px;}
+  @media(min-width:768px){.sidebar-desktop{display:flex}}
+  .nav-btn{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;font-size:14px;font-weight:500;background:transparent;border:none;cursor:pointer;color:var(--muted);width:100%;text-align:left;}
+  .nav-btn.active{background:var(--primary-tint);color:var(--primary);}
+  .sidebar-mobile{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:space-around;align-items:center;padding:8px 4px;background:var(--surface);border-top:1px solid rgba(16,24,40,0.08);z-index:40;}
+  @media(min-width:768px){.sidebar-mobile{display:none}}
+  .nav-btn-mobile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px;border-radius:10px;border:none;background:transparent;cursor:pointer;color:var(--muted);}
+  .nav-btn-mobile.active{color:var(--primary);}
+  .nav-btn-mobile span{font-size:10px;font-weight:500;}
+
+  main{flex:1;padding:16px;padding-bottom:96px;max-width:980px;}
+  @media(min-width:768px){main{padding:32px;padding-bottom:32px;}}
+
+  .page-eyebrow{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary);margin:0 0 4px;}
+  .page-title{font-size:26px;font-weight:700;color:var(--ink);font-family:var(--font-display);margin:0;}
+  @media(min-width:768px){.page-title{font-size:28px}}
+  .page-sub{font-size:14px;color:var(--muted);margin:4px 0 0;}
+
+  .tile-card{background:var(--surface);border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px rgba(16,24,40,0.04),0 2px 8px rgba(16,24,40,0.05);margin-bottom:14px;}
+  .tile-icon{width:26px;height:26px;border-radius:8px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .tile-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .tile-title{font-size:15px;font-weight:600;color:var(--ink);font-family:var(--font-display);margin:0;}
+
+  .stat-card{background:var(--surface);border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,0.04),0 2px 8px rgba(16,24,40,0.05);display:flex;align-items:center;gap:12px;}
+  .stat-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--bg);}
+  .stat-label{font-size:12px;font-weight:500;color:var(--muted);margin:0 0 2px;}
+  .stat-value{font-size:20px;font-weight:700;color:var(--ink);font-family:var(--font-display);margin:0;}
+
+  .badge-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:14px;font-weight:500;border:none;cursor:pointer;}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-ghost{background:var(--bg);color:var(--ink);}
+  .btn-danger{background:rgba(235,87,87,0.1);color:var(--danger);}
+  .btn-success{background:rgba(33,161,121,0.1);color:var(--success);}
+
+  table{width:100%;font-size:14px;border-collapse:collapse;}
+  th{text-align:left;color:var(--muted);font-weight:500;padding-bottom:8px;}
+  td{padding:10px 0;border-top:1px solid rgba(16,24,40,0.06);color:var(--ink);}
+  .table-wrap{overflow-x:auto;}
+
+  input[type=text], input[type=number], input[type=email], textarea, select.field {
+    border:1px solid rgba(16,24,40,0.12); border-radius:10px; padding:8px 12px; font-size:14px; color:var(--ink); background:var(--surface);
+  }
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
+    outline:2px solid var(--primary); outline-offset:1px;
+  }
+  textarea { width:100%; min-height:90px; resize:vertical; }
+
+  .chat-bubble{padding:8px 12px;border-radius:14px;font-size:14px;max-width:80%;}
+  .chat-row{display:flex;}
+  .chat-time{font-size:11px;opacity:0.7;margin-top:2px;}
+
+  .tt-wrap{overflow-x:auto;}
+  .tt-grid{display:grid;gap:8px;min-width:540px;}
+  .tt-day-head{text-align:center;font-size:12px;font-weight:600;padding:6px 0;border-radius:10px;color:var(--muted);}
+  .tt-day-head.today{color:var(--primary);background:var(--primary-tint);}
+  .tt-period-label{font-size:12px;font-weight:500;color:var(--muted);display:flex;align-items:center;}
+  .tt-cell{border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:6px 4px;border:1.5px solid transparent;}
+  .tt-empty{min-height:56px;}
+
+  .bars-wrap{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:10px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+  .bar{width:100%;max-width:34px;background:var(--primary);border-radius:6px 6px 0 0;}
+  .bar-label{font-size:11px;color:var(--muted);}
+  .bar-value{font-size:11px;color:var(--ink);font-weight:600;}
+
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ----------------------------- mock data ----------------------------- */
+
+const TODAY_ORDER = 24;
+const ATTENDANCE_DAYS = ["Jun 15","Jun 16","Jun 17","Jun 18","Jun 19","Jun 22","Jun 23","Jun 24"];
+const DAY_LABELS = ["Mon","Tue","Wed","Thu","Fri"];
+const TODAY_DAY_INDEX = 2; // Wednesday
+const PERIOD_LABELS = ["P1 · 8:00","P2 · 9:00","P3 · 10:15"];
+
+const COURSES = [
+  { id:"c1", name:"Algebra II", code:"MATH-202", teacher:"Mr. Owusu", term:"Spring Term", room:"Room 118" },
+  { id:"c2", name:"World History", code:"HIST-110", teacher:"Ms. Alvarez", term:"Spring Term", room:"Room 210" },
+  { id:"c3", name:"Biology", code:"SCI-150", teacher:"Dr. Whitfield", term:"Spring Term", room:"Room 150" },
+];
+const COURSE_COLORS = { c1:"#2F80ED", c2:"#F2994A", c3:"#21A179" };
+
+const SCHEDULE = [
+  ["c1","c2","c3","c1","c2"],
+  ["c2","c3","c1","c3","c1"],
+  ["c3","c1","c2","c2","c3"],
+];
+
+const SUBSTITUTIONS = [
+  { period:0, courseId:"c3", type:"room", newRoom:"Lab 204", detail:"Room changed to Lab 204" },
+  { period:2, courseId:"c2", type:"cancelled", detail:"Ms. Alvarez is out — class cancelled" },
+];
+
+const STUDENTS = [
+  { id:"s1", name:"Maya Chen" },
+  { id:"s2", name:"Liam Brooks" },
+  { id:"s3", name:"Priya Nair" },
+  { id:"s4", name:"Jordan Lee" },
+  { id:"s5", name:"Sofia Marsh" },
+];
+const CURRENT_STUDENT_ID = "s1";
+
+const STAFF = [
+  { id:"t1", name:"Mr. Owusu" },
+  { id:"t2", name:"Ms. Alvarez" },
+  { id:"t3", name:"Dr. Whitfield" },
+];
+
+const ASSIGNMENTS = [
+  { id:"a1", courseId:"c1", title:"Quadratic Equations Worksheet", due:"Jun 26", dueOrder:26, points:20, type:"text" },
+  { id:"a2", courseId:"c2", title:"Essay: Causes of WWI", due:"Jun 30", dueOrder:30, points:30, type:"text" },
+  { id:"a3", courseId:"c3", title:"Cell Structure Quiz", due:"Jun 22", dueOrder:22, points:10, type:"quiz",
+    questions:[
+      { q:'Which organelle is known as the "powerhouse" of the cell?', options:["Nucleus","Mitochondria","Ribosome","Golgi apparatus"], answer:1 },
+      { q:"What structure controls what enters and exits the cell?", options:["Cell wall","Cytoplasm","Cell membrane","Vacuole"], answer:2 },
+      { q:"Where is genetic material stored in a eukaryotic cell?", options:["Nucleus","Lysosome","Cytoskeleton","Peroxisome"], answer:0 },
+    ]
+  },
+  { id:"a4", courseId:"c1", title:"Trigonometry Quiz", due:"Jul 3", dueOrder:33, points:10, type:"quiz",
+    questions:[
+      { q:"sin(90°) equals:", options:["0","1","-1","0.5"], answer:1 },
+      { q:"Which ratio defines tangent?", options:["opposite/adjacent","adjacent/hypotenuse","opposite/hypotenuse","hypotenuse/opposite"], answer:0 },
+      { q:"cos(0°) equals:", options:["1","0","-1","undefined"], answer:0 },
+    ]
+  },
+];
+
+const INITIAL_SUBMISSIONS = [
+  { id:"sub1", assignmentId:"a1", studentId:"s1", status:"graded", score:18, text:"Solved all 10 quadratics using the quadratic formula and factoring.", feedback:"Clean work — watch your sign errors on #7." },
+  { id:"sub2", assignmentId:"a2", studentId:"s1", status:"submitted", score:null, text:"The causes of WWI can be traced to militarism, alliances, imperialism, and nationalism across Europe...", feedback:"" },
+  { id:"sub3", assignmentId:"a3", studentId:"s1", status:"pending", score:null, text:"", feedback:"" },
+  { id:"sub4", assignmentId:"a4", studentId:"s1", status:"pending", score:null, text:"", feedback:"" },
+  { id:"sub5", assignmentId:"a1", studentId:"s2", status:"submitted", score:null, text:"Attempted using the factoring method for each problem.", feedback:"" },
+  { id:"sub6", assignmentId:"a3", studentId:"s2", status:"graded", score:6, text:"", feedback:"Review membrane transport before the next unit." },
+  { id:"sub7", assignmentId:"a2", studentId:"s3", status:"submitted", score:null, text:"World War I began due to a complex web of treaties, rising nationalism, and competing empires...", feedback:"" },
+  { id:"sub8", assignmentId:"a1", studentId:"s4", status:"graded", score:20, text:"Completed worksheet with full work shown.", feedback:"Excellent, full marks." },
+  { id:"sub9", assignmentId:"a3", studentId:"s5", status:"submitted", score:null, text:"", feedback:"" },
+];
+
+const INITIAL_MATERIALS = {
+  c1:[{id:"m1",title:"Unit 4 Slides: Quadratics",type:"Slides",date:"Jun 18"},{id:"m2",title:"Trig Identities Cheat Sheet",type:"PDF",date:"Jun 15"}],
+  c2:[{id:"m3",title:"Lecture Notes: Pre-War Europe",type:"Document",date:"Jun 19"}],
+  c3:[{id:"m4",title:"Cell Structure Diagram Pack",type:"Slides",date:"Jun 14"},{id:"m5",title:"Lab Safety Guidelines",type:"PDF",date:"Jun 10"}],
+};
+
+const ATTENDANCE_HISTORY = {
+  s1:["present","present","present","late","present","absent","present","present"],
+  s2:["present","absent","present","present","present","present","late","present"],
+  s3:["present","present","present","present","present","present","present","present"],
+  s4:["absent","present","late","present","absent","present","present","late"],
+  s5:["present","present","present","present","present","present","present","present"],
+};
+
+const INITIAL_ATTENDANCE_TODAY = {
+  c1:{s1:"present",s2:"present",s3:"late",s4:"absent",s5:"present"},
+  c2:{s1:"present",s2:"present",s3:"present",s4:"present",s5:"late"},
+  c3:{s1:null,s2:null,s3:null,s4:null,s5:null},
+};
+
+const INITIAL_ANNOUNCEMENTS = [
+  { id:"n1", title:"Midterm Exam Schedule Posted", body:"Midterm exams run June 30 through July 3. Check the Academics tab for your personalized exam timetable.", date:"Jun 20", audience:"All", author:"Admin Office" },
+  { id:"n2", title:"Field Trip Permission Slips Due Friday", body:"Please submit signed permission slips for the science museum trip by Friday afternoon.", date:"Jun 22", audience:"Students", author:"Ms. Alvarez" },
+  { id:"n3", title:"Staff Meeting Moved to Thursday", body:"This week's staff meeting has moved from Wednesday to Thursday at 3:30pm in Room 12.", date:"Jun 23", audience:"Teachers", author:"Admin Office" },
+];
+
+const MESSAGES_SEED = {
+  student:{ contact:"Ms. Alvarez (Teacher)", thread:[
+    {id:1, from:"them", text:"Hi Maya, just checking in on your WWI essay — how's it coming along?", time:"9:14 AM"},
+    {id:2, from:"me", text:"Going well! I should have it submitted tonight.", time:"9:20 AM"},
+    {id:3, from:"them", text:"Sounds good, let me know if you have questions.", time:"9:21 AM"},
+  ]},
+  teacher:{ contact:"Admin Office", thread:[
+    {id:1, from:"them", text:"Reminder: grade submissions for this term are due by end of week.", time:"8:02 AM"},
+    {id:2, from:"me", text:"Thanks, I'm working through the queue now.", time:"8:10 AM"},
+  ]},
+  admin:{ contact:"Mr. Owusu (Teacher)", thread:[
+    {id:1, from:"them", text:"Could we get an extra projector for Room 14 next week?", time:"7:45 AM"},
+    {id:2, from:"me", text:"I'll have facilities drop one off by Monday.", time:"7:50 AM"},
+  ]},
+};
+const AUTO_REPLIES = { student:"Got it, thanks for the update!", teacher:"Noted — thank you.", admin:"Thanks, I'll take care of it." };
+
+const INITIAL_USERS = [
+  ...STAFF.map(t => ({ id:t.id, name:t.name, role:"Teacher", status:"active" })),
+  ...STUDENTS.map(s => ({ id:s.id, name:s.name, role:"Student", status:"active" })),
+];
+
+const INITIAL_ENROLLMENT_REQUESTS = [
+  { id:"r1", name:"Theo Nakamura", requestedCourse:"Biology", grade:"10th", date:"Jun 21", status:"pending" },
+  { id:"r2", name:"Ines Carvalho", requestedCourse:"World History", grade:"9th", date:"Jun 22", status:"pending" },
+  { id:"r3", name:"Marcus Webb", requestedCourse:"Algebra II", grade:"11th", date:"Jun 23", status:"pending" },
+];
+
+const ROLE_META = {
+  student:{ label:"Maya Chen", sub:"Student", initials:"MC" },
+  teacher:{ label:"Faculty Account", sub:"Teacher", initials:"FA" },
+  admin:{ label:"Admin Office", sub:"Admin", initials:"AO" },
+};
+
+const NAV = {
+  student:[ ["dashboard","Dashboard","dashboard"], ["academics","Academics","cap"], ["elearning","E-Learning","book"], ["communication","Messages","message"] ],
+  teacher:[ ["dashboard","Dashboard","dashboard"], ["academics","Academics","cap"], ["elearning","E-Learning","book"], ["communication","Messages","message"] ],
+  admin:[ ["dashboard","Dashboard","dashboard"], ["communication","Messages","message"], ["administration","Admin","shield"] ],
+};
+
+const TONES = { green:"#21A179", red:"#EB5757", blue:"#2F80ED", gray:"#6B7280", amber:"#F2994A" };
+
+/* ------------------------------- state -------------------------------- */
+
+const state = {
+  role: "student",
+  activeTab: "dashboard",
+  submissions: JSON.parse(JSON.stringify(INITIAL_SUBMISSIONS)),
+  materials: JSON.parse(JSON.stringify(INITIAL_MATERIALS)),
+  attendanceToday: JSON.parse(JSON.stringify(INITIAL_ATTENDANCE_TODAY)),
+  announcements: JSON.parse(JSON.stringify(INITIAL_ANNOUNCEMENTS)),
+  messagesByRole: JSON.parse(JSON.stringify(MESSAGES_SEED)),
+  users: JSON.parse(JSON.stringify(INITIAL_USERS)),
+  enrollmentRequests: JSON.parse(JSON.stringify(INITIAL_ENROLLMENT_REQUESTS)),
+  teacherCourseId: "c1",
+  quizAnswers: {},
+  quizResults: {},
+  roleMenuOpen: false,
+};
+
+/* ------------------------------ helpers ------------------------------- */
+
+function tint(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+function computeRate(history) {
+  const score = history.reduce((sum,s) => sum + (s==="present" ? 1 : s==="late" ? 0.5 : 0), 0);
+  return Math.round((score/history.length)*100);
+}
+function courseById(id){ return COURSES.find(c => c.id===id); }
+function assignmentById(id){ return ASSIGNMENTS.find(a => a.id===id); }
+function studentById(id){ return STUDENTS.find(s => s.id===id); }
+function subFor(period){ return SUBSTITUTIONS.find(s => s.period===period); }
+function esc(str){ return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const ICON_PATHS = {
+  dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+  cap: '<path d="M2 9 12 4l10 5-10 5-10-5z"/><path d="M6 11.5V17c0 1 2.5 2 6 2s6-1 6-2v-5.5"/>',
+  book: '<path d="M4 4.5h6a3 3 0 0 1 3 3V20a2 2 0 0 0-2-2H4z"/><path d="M20 4.5h-6a3 3 0 0 0-3 3V20a2 2 0 0 1 2-2h7z"/>',
+  message: '<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M7.5 21l3-4"/>',
+  shield: '<path d="M12 2 4 5.5v6c0 5 4 8 8 9 4-1 8-4 8-9v-6z"/><path d="M9 12l2 2 4-4.5"/>',
+  bell: '<path d="M6 8a6 6 0 1 1 12 0c0 4 1.5 5 1.5 6H4.5C4.5 13 6 12 6 8"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  chevronDown: '<path d="M6 9l6 6 6-6"/>',
+  send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="M6 6l12 12"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  clipboard: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 11h6"/><path d="M9 15h6"/>',
+  megaphone: '<path d="M3 11v3a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M14 8a4 4 0 0 1 0 8"/>',
+  fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M2 20c0-3 3-5 7-5s7 2 7 5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16.2 14.2c2.4.4 3.8 1.9 3.8 3.8"/>',
+  calendarClock: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9.5h18"/><path d="M8 3v4"/><path d="M16 3v4"/><circle cx="16" cy="16" r="3.2"/><path d="M16 14.5v1.5l1 1"/>',
+  alertTriangle: '<path d="M12 3 2 21h20z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor" stroke="none"/>',
+};
+function icon(name, size){
+  size = size || 16;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ''}</svg>`;
+}
+
+/* --------------------------- shared elements --------------------------- */
+
+function badge(label, tone){
+  const hex = TONES[tone] || TONES.gray;
+  return `<span class="badge-pill" style="color:${hex};background:${tint(hex,0.13)}">${esc(label)}</span>`;
+}
+function dot(color){ return `<span class="dot" style="background:${color}"></span>`; }
+
+function tile(opts){
+  opts = opts || {};
+  const head = (opts.title || opts.action) ? `
+    <div class="tile-head">
+      <div class="flex items-center gap-2">
+        ${opts.icon ? `<span class="tile-icon">${icon(opts.icon,15)}</span>` : ''}
+        ${opts.title ? `<h3 class="tile-title">${esc(opts.title)}</h3>` : ''}
+      </div>
+      ${opts.action || ''}
+    </div>` : '';
+  return `<div class="tile-card">${head}${opts.body || ''}</div>`;
+}
+
+function pageHeader(eyebrow, title, sub){
+  return `<div class="mb-6">
+    <p class="page-eyebrow">${esc(eyebrow)}</p>
+    <h2 class="page-title">${esc(title)}</h2>
+    ${sub ? `<p class="page-sub">${esc(sub)}</p>` : ''}
+  </div>`;
+}
+
+function statCard(label, value, iconName, toneColor){
+  return `<div class="stat-card">
+    <span class="stat-icon" style="color:${toneColor||'var(--primary)'}">${icon(iconName,18)}</span>
+    <div>
+      <p class="stat-label">${esc(label)}</p>
+      <p class="stat-value" style="${toneColor?`color:${toneColor}`:''}">${esc(String(value))}</p>
+    </div>
+  </div>`;
+}
+
+function btn(label, onclick, variant, disabled, iconName){
+  variant = variant || 'primary';
+  return `<button type="button" class="btn btn-${variant}" ${disabled?'disabled':''} onclick="${onclick}">${iconName?icon(iconName,14):''}${esc(label)}</button>`;
+}
+
+/* ------------------------------ timetable ------------------------------- */
+
+function timetableGrid(filterCourseId){
+  const rows = filterCourseId ? SCHEDULE.map(row => row.map(id => id===filterCourseId ? id : null)) : SCHEDULE;
+  let html = `<div class="tt-wrap"><div class="tt-grid" style="grid-template-columns:92px repeat(${DAY_LABELS.length},minmax(88px,1fr));">`;
+  html += `<div></div>`;
+  DAY_LABELS.forEach((d,i) => {
+    html += `<div class="tt-day-head ${i===TODAY_DAY_INDEX?'today':''}">${d}</div>`;
+  });
+  rows.forEach((row,p) => {
+    html += `<div class="tt-period-label">${PERIOD_LABELS[p]}</div>`;
+    row.forEach((courseId,d) => {
+      const isToday = d===TODAY_DAY_INDEX;
+      const sub = isToday ? subFor(p) : null;
+      const activeSub = sub && sub.courseId===courseId ? sub : null;
+      if(!courseId){ html += `<div class="tt-empty"></div>`; return; }
+      const course = courseById(courseId);
+      const color = COURSE_COLORS[courseId];
+      const cancelled = activeSub && activeSub.type==="cancelled";
+      const bg = cancelled ? "rgba(235,87,87,0.08)" : tint(color,0.14);
+      const border = isToday ? `1.5px solid ${cancelled?'var(--danger)':color}` : '1.5px solid transparent';
+      html += `<div class="tt-cell" style="background:${bg};border:${border};">
+        <span style="font-size:12px;font-weight:600;color:${cancelled?'var(--danger)':color};text-decoration:${cancelled?'line-through':'none'}">${course.code}</span>
+        ${activeSub && !cancelled ? `<span style="font-size:9px;font-weight:500;color:var(--warning);margin-top:2px;">Room change</span>` : ''}
+        ${cancelled ? `<span style="font-size:9px;font-weight:500;color:var(--danger);margin-top:2px;">Cancelled</span>` : ''}
+      </div>`;
+    });
+  });
+  html += `</div></div>`;
+  return html;
+}
+
+function todaysLineup(){
+  return PERIOD_LABELS.map((label,p) => {
+    const courseId = SCHEDULE[p][TODAY_DAY_INDEX];
+    const course = courseById(courseId);
+    const sub = subFor(p);
+    return { label, course, sub };
+  });
+}
+
+function todaysTimetableTile(){
+  const lineup = todaysLineup();
+  const rows = lineup.map((row,i) => {
+    const cancelled = row.sub && row.sub.type==="cancelled";
+    const color = COURSE_COLORS[row.course.id];
+    return `<div class="flex items-center justify-between gap-3" style="padding:6px 0;${i<lineup.length-1?'border-bottom:1px solid rgba(16,24,40,0.05)':''}">
+      <div class="flex items-center gap-2-5 min-w-0">
+        ${dot(cancelled?'var(--danger)':color)}
+        <div class="min-w-0">
+          <p class="text-sm font-medium truncate" style="margin:0;text-decoration:${cancelled?'line-through':'none'}">${esc(row.course.name)}</p>
+          <p class="text-xs muted" style="margin:0;">${row.sub && row.sub.type==='room' ? esc(row.sub.newRoom)+' (changed)' : esc(row.course.room)}</p>
+        </div>
+      </div>
+      <span class="text-xs font-medium muted shrink-0">${row.label}</span>
+    </div>`;
+  }).join('');
+  return tile({ title:"Today's Timetable · Wednesday", icon:"calendarClock", body:`<div>${rows}</div>` });
+}
+
+function todaysChangesTile(){
+  let body;
+  if(SUBSTITUTIONS.length===0){
+    body = `<p class="text-sm muted">No schedule changes today.</p>`;
+  } else {
+    body = `<div>${SUBSTITUTIONS.map(s => {
+      const course = courseById(s.courseId);
+      return `<div class="flex items-start gap-2-5 mb-2">
+        ${badge(s.type==='cancelled'?'Cancelled':'Room', s.type==='cancelled'?'red':'amber')}
+        <p class="text-sm" style="margin:0;">${PERIOD_LABELS[s.period]} · ${esc(course.name)} — ${esc(s.detail)}</p>
+      </div>`;
+    }).join('')}</div>`;
+  }
+  return tile({ title:"Today's Changes", icon:"alertTriangle", body });
+}
+
+/* --------------------------------- quiz --------------------------------- */
+
+function quizHtml(assignment){
+  const answers = state.quizAnswers[assignment.id] || {};
+  const result = state.quizResults[assignment.id];
+  if(result){
+    const items = assignment.questions.map((q,i) => {
+      const ok = answers[i]===q.answer;
+      return `<li style="color:${ok?'var(--success)':'var(--danger)'};margin-bottom:6px;">${esc(q.q)} — your answer: ${esc(q.options[answers[i]])}${ok?' ✓':` (correct: ${esc(q.options[q.answer])})`}</li>`;
+    }).join('');
+    return `<p class="text-sm font-medium mb-3">You scored ${result.score}/${assignment.points} (${result.correct}/${result.total} correct).</p>
+      <ul class="text-sm" style="padding-left:18px;margin:0;">${items}</ul>`;
+  }
+  const allAnswered = assignment.questions.every((_,i) => answers[i] !== undefined);
+  const qs = assignment.questions.map((q,i) => {
+    const opts = q.options.map((opt,oi) => `
+      <label class="flex items-center gap-2 text-sm muted" style="margin-bottom:6px;cursor:pointer;">
+        <input type="radio" name="q-${assignment.id}-${i}" ${answers[i]===oi?'checked':''} onclick="A.selectQuizAnswer('${assignment.id}',${i},${oi})">
+        <span>${esc(opt)}</span>
+      </label>`).join('');
+    return `<fieldset style="border:none;padding:0;margin:0 0 16px;">
+      <legend class="text-sm font-medium ink" style="margin-bottom:8px;">${i+1}. ${esc(q.q)}</legend>
+      ${opts}
+    </fieldset>`;
+  }).join('');
+  return `${qs}${btn('Submit Quiz', `A.submitQuiz('${assignment.id}')`, 'primary', !allAnswered)}`;
+}
+
+/* ------------------------------ top + nav ------------------------------ */
+
+function renderTopBar(){
+  const meta = ROLE_META[state.role];
+  return `<header class="topbar">
+    <div class="flex items-center gap-2">
+      <div class="logo-mark">${icon('cap',18)}</div>
+      <span class="text-lg font-bold display-font" style="display:none;" id="logo-text">Folio</span>
+    </div>
+    <div class="topbar-search">
+      ${icon('search',14)}
+      <input type="text" placeholder="Search Folio...">
+    </div>
+    <div class="flex items-center gap-3" style="position:relative;">
+      <button class="bell-btn" aria-label="Notifications">${icon('bell',17)}<span class="bell-dot"></span></button>
+      <button class="role-btn" onclick="A.toggleRoleMenu()">
+        <span class="avatar-chip">${meta.initials}</span>
+        <span class="text-sm font-medium" style="display:none;" id="role-label">${esc(meta.label)}</span>
+        ${icon('chevronDown',14)}
+      </button>
+      ${state.roleMenuOpen ? renderRoleMenu() : ''}
+    </div>
+  </header>
+  <style>#logo-text,#role-label{display:inline}@media(max-width:380px){#role-label{display:none}}</style>`;
+}
+
+function renderRoleMenu(){
+  return `<div class="role-menu">
+    ${Object.keys(ROLE_META).map(r => `
+      <button class="role-menu-item ${r===state.role?'active':''}" onclick="A.setRole('${r}')">
+        <span class="avatar-chip-sm">${ROLE_META[r].initials}</span>
+        <span>${esc(ROLE_META[r].label)} <span class="muted">· ${esc(ROLE_META[r].sub)}</span></span>
+      </button>`).join('')}
+  </div>`;
+}
+
+function renderSidebarDesktop(){
+  const tabs = NAV[state.role];
+  return `<nav class="sidebar-desktop">
+    ${tabs.map(([key,label,iconName]) => `
+      <button class="nav-btn ${state.activeTab===key?'active':''}" onclick="A.setTab('${key}')">${icon(iconName,18)} ${esc(label)}</button>
+    `).join('')}
+  </nav>`;
+}
+function renderSidebarMobile(){
+  const tabs = NAV[state.role];
+  return `<nav class="sidebar-mobile">
+    ${tabs.map(([key,label,iconName]) => `
+      <button class="nav-btn-mobile ${state.activeTab===key?'active':''}" onclick="A.setTab('${key}')">${icon(iconName,19)}<span>${esc(label)}</span></button>
+    `).join('')}
+  </nav>`;
+}
+
+/* -------------------------------- dashboard ------------------------------ */
+
+function renderDashboard(){
+  const latest = state.announcements[0];
+  if(state.role==="student"){
+    const mySubs = state.submissions.filter(s => s.studentId===CURRENT_STUDENT_ID);
+    const graded = mySubs.filter(s => s.status==="graded" && s.score!=null);
+    const avgPct = graded.length ? Math.round((graded.reduce((sum,s) => sum + s.score/assignmentById(s.assignmentId).points,0)/graded.length)*100) : null;
+    const pending = mySubs.filter(s => s.status==="pending");
+    const attendanceRate = computeRate(ATTENDANCE_HISTORY[CURRENT_STUDENT_ID]);
+    return `${pageHeader("Student Dashboard","Good morning, Maya","Here's where things stand today.")}
+      <div class="grid-stats mb-5">
+        ${statCard("Average Grade", avgPct!=null?avgPct+"%":"—", "cap")}
+        ${statCard("Attendance Rate", attendanceRate+"%", "check", attendanceRate<85?'var(--danger)':'var(--success)')}
+        ${statCard("Assignments Pending", pending.length, "clipboard", pending.length?'var(--warning)':'var(--success)')}
+        ${statCard("Courses Enrolled", COURSES.length, "book")}
+      </div>
+      <div class="grid-2col">${todaysTimetableTile()}${todaysChangesTile()}</div>
+      ${tile({ title: latest.title, icon:"megaphone", body:`<p class="text-sm muted">${esc(latest.body)}</p>` })}`;
+  }
+  if(state.role==="teacher"){
+    const toGrade = state.submissions.filter(s => s.status==="submitted").length;
+    const markedToday = Object.values(state.attendanceToday[state.teacherCourseId]||{}).filter(Boolean).length;
+    return `${pageHeader("Faculty Dashboard","Good morning","A look at today's teaching queue.")}
+      <div class="grid-stats mb-5">
+        ${statCard("Submissions to Grade", toGrade, "clipboard", toGrade?'var(--warning)':'var(--success)')}
+        ${statCard("Courses Teaching", COURSES.length, "book")}
+        ${statCard("Attendance Marked", markedToday+"/"+STUDENTS.length, "check", markedToday<STUDENTS.length?'var(--warning)':'var(--success)')}
+        ${statCard("Total Students", STUDENTS.length, "users")}
+      </div>
+      <div class="grid-2col">${todaysTimetableTile()}${todaysChangesTile()}</div>
+      ${tile({ title: latest.title, icon:"megaphone", body:`<p class="text-sm muted">${esc(latest.body)}</p>` })}`;
+  }
+  // admin
+  const chartData = ATTENDANCE_DAYS.map((day,i) => {
+    const vals = STUDENTS.map(s => { const st = ATTENDANCE_HISTORY[s.id][i]; return st==="present"?1:st==="late"?0.5:0; });
+    return { day, rate: Math.round((vals.reduce((a,b)=>a+b,0)/vals.length)*100) };
+  });
+  const avgAttendance = Math.round(chartData.reduce((a,d)=>a+d.rate,0)/chartData.length);
+  const bars = chartData.map(d => `
+    <div class="bar-col">
+      <span class="bar-value">${d.rate}%</span>
+      <div class="bar" style="height:${d.rate}%;"></div>
+      <span class="bar-label">${d.day}</span>
+    </div>`).join('');
+  return `${pageHeader("Admin Dashboard","School Overview","A school-wide snapshot, updated in real time.")}
+    <div class="grid-admin-stats mb-5">
+      ${statCard("Total Students", STUDENTS.length, "users")}
+      ${statCard("Total Teachers", STAFF.length, "cap")}
+      ${statCard("Active Courses", COURSES.length, "book")}
+      ${statCard("Avg. Attendance", avgAttendance+"%", "check", avgAttendance<85?'var(--danger)':'var(--success)')}
+    </div>
+    <div class="grid-2col">
+      ${tile({ title:"Attendance — Last 8 School Days", body:`<div class="bars-wrap">${bars}</div>` })}
+      ${todaysChangesTile()}
+    </div>
+    ${tile({ title: latest.title, icon:"megaphone", body:`<p class="text-sm muted">${esc(latest.body)}</p>` })}`;
+}
+
+/* ------------------------------- academics ------------------------------ */
+
+function renderAcademicsStudent(){
+  const mySubs = state.submissions.filter(s => s.studentId===CURRENT_STUDENT_ID);
+  const history = ATTENDANCE_HISTORY[CURRENT_STUDENT_ID];
+  const rate = computeRate(history);
+  const rows = mySubs.map(s => {
+    const a = assignmentById(s.assignmentId);
+    const overdue = s.status==="pending" && a.dueOrder < TODAY_ORDER;
+    const statusBadge = s.status==="graded" ? badge("Graded","green") : overdue ? badge("Overdue","red") : s.status==="submitted" ? badge("Submitted","gray") : badge("Pending","gray");
+    return `<tr>
+      <td><span class="flex items-center gap-1">${dot(COURSE_COLORS[a.courseId])}<span>${courseById(a.courseId).code}</span></span></td>
+      <td>${esc(a.title)}</td>
+      <td>${s.status==="graded" ? s.score+"/"+a.points : "—"}</td>
+      <td>${statusBadge}</td>
+    </tr>`;
+  }).join('');
+  const attendanceChips = history.map((st,i) => `
+    <div class="flex flex-col items-center gap-1">
+      ${badge(st==="present"?"P":st==="late"?"L":"A", st==="present"?"green":st==="late"?"blue":"red")}
+      <span class="text-xs muted">${ATTENDANCE_DAYS[i]}</span>
+    </div>`).join('');
+  return `${pageHeader("Academic Management","My Academic Record")}
+    ${tile({ title:"Assignments & Scores", icon:"cap", body:`<div class="table-wrap"><table><thead><tr><th>Course</th><th>Assignment</th><th>Score</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>` })}
+    ${tile({ title:`Attendance · ${rate}% overall`, icon:"check", body:`<div class="flex flex-wrap gap-3">${attendanceChips}</div>` })}
+    ${tile({ title:"Weekly Timetable", icon:"calendarClock", body:timetableGrid() })}`;
+}
+
+function renderAcademicsTeacher(){
+  const courseAssignments = ASSIGNMENTS.filter(a => a.courseId===state.teacherCourseId);
+  const todayStatus = state.attendanceToday[state.teacherCourseId] || {};
+  const headerCols = courseAssignments.map(a => `<th>${esc(a.title)}</th>`).join('');
+  const rows = STUDENTS.map(st => {
+    const cells = courseAssignments.map(a => {
+      const sub = state.submissions.find(s => s.assignmentId===a.id && s.studentId===st.id);
+      const cell = !sub ? badge("—","gray") : sub.status==="graded" ? `${sub.score}/${a.points}` : sub.status==="submitted" ? badge("To grade","amber") : badge("—","gray");
+      return `<td>${cell}</td>`;
+    }).join('');
+    return `<tr><td>${esc(st.name)}</td>${cells}</tr>`;
+  }).join('');
+  const attRows = STUDENTS.map(st => `
+    <div class="flex items-center justify-between gap-3 flex-wrap" style="padding:6px 0;border-bottom:1px solid rgba(16,24,40,0.05);">
+      <span class="text-sm">${esc(st.name)}</span>
+      <div class="flex items-center gap-2">
+        ${todayStatus[st.id] ? badge(todayStatus[st.id], todayStatus[st.id]==="present"?"green":todayStatus[st.id]==="late"?"blue":"red") : ''}
+        ${btn("Present", `A.setAttendance('${state.teacherCourseId}','${st.id}','present')`, 'success')}
+        ${btn("Late", `A.setAttendance('${state.teacherCourseId}','${st.id}','late')`, 'ghost')}
+        ${btn("Absent", `A.setAttendance('${state.teacherCourseId}','${st.id}','absent')`, 'danger')}
+      </div>
+    </div>`).join('');
+  return `${pageHeader("Academic Management","Class Records")}
+    ${courseSelect()}
+    ${tile({ title:`${courseById(state.teacherCourseId).name} — Gradebook`, icon:"cap", body:`<div class="table-wrap"><table><thead><tr><th>Student</th>${headerCols}</tr></thead><tbody>${rows}</tbody></table></div>` })}
+    ${tile({ title:"Today's Attendance Register", icon:"check", body:`<div>${attRows}</div>` })}
+    ${tile({ title:"My Teaching Timetable", icon:"calendarClock", body:timetableGrid(state.teacherCourseId) })}`;
+}
+
+function courseSelect(){
+  return `<div class="mb-5">
+    <label class="text-xs font-medium muted" style="display:block;margin-bottom:6px;">Viewing course</label>
+    <select class="field" onchange="A.setTeacherCourse(this.value)">
+      ${COURSES.map(c => `<option value="${c.id}" ${c.id===state.teacherCourseId?'selected':''}>${esc(c.name)} (${c.code})</option>`).join('')}
+    </select>
+  </div>`;
+}
+
+/* ------------------------------- e-learning ------------------------------ */
+
+function renderELearningStudent(){
+  const mySubs = state.submissions.filter(s => s.studentId===CURRENT_STUDENT_ID);
+  const materialsByCourse = COURSES.map(c => `
+    <div class="mb-4">
+      <p class="text-sm font-semibold flex items-center gap-1" style="margin:0 0 6px;">${dot(COURSE_COLORS[c.id])} ${esc(c.name)}</p>
+      <ul style="list-style:none;margin:0;padding-left:14px;">
+        ${(state.materials[c.id]||[]).map(m => `<li class="flex items-center gap-2 text-sm muted" style="margin-bottom:4px;">${icon('fileText',14)} ${esc(m.title)} <span class="text-xs">· ${esc(m.type)} · ${esc(m.date)}</span></li>`).join('')}
+      </ul>
+    </div>`).join('');
+
+  const assignmentTiles = mySubs.map(s => {
+    const a = assignmentById(s.assignmentId);
+    const c = courseById(a.courseId);
+    const overdue = s.status==="pending" && a.dueOrder < TODAY_ORDER;
+    const statusBadge = s.status==="graded" ? badge("Graded","green") : overdue ? badge("Overdue","red") : s.status==="submitted" ? badge("Submitted","gray") : badge("Pending","gray");
+    let body = `<p class="text-xs font-medium muted flex items-center gap-1" style="margin:0 0 12px;">${dot(COURSE_COLORS[c.id])} ${esc(c.name)} · due ${esc(a.due)}</p>`;
+    if(s.status==="pending" && a.type==="text"){
+      body += `<textarea id="draft-${a.id}" placeholder="Write your submission here..."></textarea>
+        <div style="margin-top:10px;">${btn("Submit Assignment", `A.submitText('${a.id}')`, 'primary')}</div>`;
+    } else if(s.status==="pending" && a.type==="quiz"){
+      body += quizHtml(a);
+    } else if(s.status==="submitted"){
+      body += `<p class="text-sm muted" style="margin:0 0 4px;">Submitted — waiting on your teacher to grade this.</p><p class="text-sm" style="font-style:italic;margin:0;">"${esc(s.text)}"</p>`;
+    } else if(s.status==="graded"){
+      body += `<p class="text-sm font-medium" style="margin:0 0 4px;">Score: ${s.score}/${a.points}</p>${s.feedback?`<p class="text-sm muted" style="margin:0;">Feedback: ${esc(s.feedback)}</p>`:''}`;
+    }
+    return tile({ title:a.title, action:statusBadge, body });
+  }).join('');
+
+  return `${pageHeader("E-Learning","Coursework")}
+    ${tile({ title:"Course Materials", icon:"fileText", body:materialsByCourse })}
+    ${assignmentTiles}`;
+}
+
+function renderELearningTeacher(){
+  const toGrade = state.submissions.filter(s => s.status==="submitted");
+  const materialsList = (state.materials[state.teacherCourseId]||[]).map(m => `<li class="flex items-center gap-2 text-sm muted" style="margin-bottom:4px;">${icon('fileText',14)} ${esc(m.title)} <span class="text-xs">· ${esc(m.type)} · ${esc(m.date)}</span></li>`).join('');
+  const materialsBody = `<ul style="list-style:none;margin:0 0 12px;padding:0;">${materialsList}</ul>
+    <div class="flex gap-2 flex-wrap">
+      <input type="text" id="new-material" placeholder="New material title..." style="flex:1;min-width:180px;">
+      ${btn("Add", `A.addMaterial('${state.teacherCourseId}')`, 'primary', false, 'plus')}
+    </div>`;
+
+  const queueItems = toGrade.length===0 ? `<p class="text-sm muted">You're all caught up.</p>` : toGrade.map(s => {
+    const a = assignmentById(s.assignmentId);
+    const st = studentById(s.studentId);
+    return `<div style="border:1px solid rgba(16,24,40,0.08);border-radius:10px;padding:12px;margin-bottom:14px;">
+      <p class="text-sm font-medium" style="margin:0 0 4px;">${esc(st.name)} — ${esc(a.title)} <span class="text-xs muted">(${courseById(a.courseId).code})</span></p>
+      <p class="text-sm muted" style="font-style:italic;margin:0 0 8px;">"${esc(s.text)}"</p>
+      <div class="flex gap-2 flex-wrap items-center">
+        <input type="number" id="score-${s.id}" min="0" max="${a.points}" placeholder="/ ${a.points}" style="width:80px;">
+        <input type="text" id="feedback-${s.id}" placeholder="Feedback (optional)" style="flex:1;min-width:160px;">
+        ${btn("Save Grade", `A.gradeSubmission('${s.id}')`, 'primary')}
+      </div>
+    </div>`;
+  }).join('');
+
+  return `${pageHeader("E-Learning","Coursework Management")}
+    ${courseSelect()}
+    ${tile({ title:`${courseById(state.teacherCourseId).name} — Materials`, icon:"fileText", body:materialsBody })}
+    ${tile({ title:`Submissions to Grade (${toGrade.length})`, icon:"clipboard", body:queueItems })}`;
+}
+
+/* ------------------------------ communication ----------------------------- */
+
+function renderCommunication(){
+  const canPost = state.role==="teacher" || state.role==="admin";
+  const postForm = canPost ? `
+    <div style="background:var(--bg);border-radius:10px;padding:12px;margin-bottom:20px;">
+      <input type="text" id="ann-title" placeholder="Announcement title" style="width:100%;margin-bottom:8px;">
+      <textarea id="ann-body" placeholder="Write your announcement..." style="margin-bottom:8px;"></textarea>
+      <div class="flex gap-2 flex-wrap items-center">
+        <select class="field" id="ann-audience">
+          <option value="All">All</option><option value="Students">Students</option><option value="Teachers">Teachers</option>
+        </select>
+        ${btn("Post", "A.postAnnouncement()", 'primary', false, 'send')}
+      </div>
+    </div>` : '';
+  const annList = state.announcements.map(n => `
+    <div style="border-top:1px solid rgba(16,24,40,0.06);padding-top:12px;margin-bottom:16px;">
+      <div class="flex items-center justify-between gap-2 flex-wrap" style="margin-bottom:4px;">
+        <p class="text-sm font-semibold" style="margin:0;">${esc(n.title)}</p>
+        ${badge(n.audience,'blue')}
+      </div>
+      <p class="text-sm muted" style="margin:0 0 4px;">${esc(n.body)}</p>
+      <p class="text-xs muted" style="margin:0;">${esc(n.author)} · ${esc(n.date)}</p>
+    </div>`).join('');
+
+  const messages = state.messagesByRole[state.role];
+  const bubbles = messages.thread.map(m => `
+    <div class="chat-row" style="justify-content:${m.from==='me'?'flex-end':'flex-start'};margin-bottom:8px;">
+      <div class="chat-bubble" style="background:${m.from==='me'?'var(--primary)':'var(--bg)'};color:${m.from==='me'?'#fff':'var(--ink)'};">
+        ${esc(m.text)}
+        <div class="chat-time">${esc(m.time)}</div>
+      </div>
+    </div>`).join('');
+
+  return `${pageHeader("Communication","Announcements & Messages")}
+    ${tile({ title:"Announcements", icon:"megaphone", body:postForm+`<div>${annList}</div>` })}
+    ${tile({ title:messages.contact, icon:"message", body:`
+      <div style="max-height:260px;overflow-y:auto;margin-bottom:12px;">${bubbles}</div>
+      <div class="flex gap-2">
+        <input type="text" id="msg-draft" placeholder="Type a message..." style="flex:1;" onkeydown="if(event.key==='Enter'){A.sendMessage();}">
+        ${btn('', "A.sendMessage()", 'primary', false, 'send')}
+      </div>` }) }`;
+}
+
+/* ----------------------------- administration ----------------------------- */
+
+function renderAdministration(){
+  const pendingCount = state.enrollmentRequests.filter(r => r.status==="pending").length;
+  const userRows = state.users.map(u => `
+    <tr>
+      <td>${esc(u.name)}</td>
+      <td>${esc(u.role)}</td>
+      <td>${badge(u.status, u.status==="active"?"green":"red")}</td>
+      <td>${btn(u.status==="active"?"Suspend":"Reactivate", `A.toggleUserStatus('${u.id}')`, 'ghost')}</td>
+    </tr>`).join('');
+  const enrollRows = state.enrollmentRequests.map(r => `
+    <div class="flex items-center justify-between gap-3 flex-wrap" style="padding:8px 0;border-bottom:1px solid rgba(16,24,40,0.05);">
+      <div>
+        <p class="text-sm font-medium" style="margin:0;">${esc(r.name)} <span class="text-xs muted">· ${esc(r.grade)} grade</span></p>
+        <p class="text-xs muted" style="margin:0;">Requesting ${esc(r.requestedCourse)} · submitted ${esc(r.date)}</p>
+      </div>
+      ${r.status==="pending" ? `<div class="flex gap-2">${btn("Approve", `A.decideEnrollment('${r.id}','approved')`, 'success', false, 'check')}${btn("Reject", `A.decideEnrollment('${r.id}','rejected')`, 'danger', false, 'x')}</div>` : badge(r.status, r.status==="approved"?"green":"red")}
+    </div>`).join('');
+
+  return `${pageHeader("Administration","School Operations")}
+    <div class="grid-admin-stats mb-5">
+      ${statCard("Total Accounts", state.users.length, "users")}
+      ${statCard("Pending Enrollments", pendingCount, "clipboard", pendingCount?'var(--warning)':'var(--success)')}
+      ${statCard("Active Courses", COURSES.length, "book")}
+    </div>
+    ${tile({ title:"User Accounts", icon:"users", body:`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>${userRows}</tbody></table></div>` })}
+    ${tile({ title:"Enrollment Requests", icon:"clipboard", body:`<div>${enrollRows}</div>` })}`;
+}
+
+/* ----------------------------------- app render ---------------------------------- */
+
+function renderContent(){
+  if(state.activeTab==="dashboard") return renderDashboard();
+  if(state.activeTab==="academics" && state.role==="student") return renderAcademicsStudent();
+  if(state.activeTab==="academics" && state.role==="teacher") return renderAcademicsTeacher();
+  if(state.activeTab==="elearning" && state.role==="student") return renderELearningStudent();
+  if(state.activeTab==="elearning" && state.role==="teacher") return renderELearningTeacher();
+  if(state.activeTab==="communication") return renderCommunication();
+  if(state.activeTab==="administration") return renderAdministration();
+  return '';
+}
+
+function render(){
+  const scrollY = window.scrollY;
+  document.getElementById('app').innerHTML = `
+    <div class="app-shell">
+      ${renderTopBar()}
+      <div class="body-layout">
+        ${renderSidebarDesktop()}
+        <main>${renderContent()}</main>
+      </div>
+      ${renderSidebarMobile()}
+    </div>`;
+  window.scrollTo(0, scrollY);
+}
+
+/* -------------------------------- actions -------------------------------- */
+
+const A = {
+  setRole(r){ state.role = r; state.activeTab = "dashboard"; state.roleMenuOpen = false; render(); },
+  setTab(tab){ state.activeTab = tab; render(); },
+  toggleRoleMenu(){ state.roleMenuOpen = !state.roleMenuOpen; render(); },
+  setTeacherCourse(id){ state.teacherCourseId = id; render(); },
+  submitText(assignmentId){
+    const el = document.getElementById('draft-'+assignmentId);
+    const text = el ? el.value.trim() : '';
+    if(!text) return;
+    const sub = state.submissions.find(s => s.assignmentId===assignmentId && s.studentId===CURRENT_STUDENT_ID);
+    sub.status = "submitted"; sub.text = text;
+    render();
+  },
+  selectQuizAnswer(assignmentId, qIndex, optIndex){
+    if(!state.quizAnswers[assignmentId]) state.quizAnswers[assignmentId] = {};
+    state.quizAnswers[assignmentId][qIndex] = optIndex;
+    render();
+  },
+  submitQuiz(assignmentId){
+    const a = assignmentById(assignmentId);
+    const answers = state.quizAnswers[assignmentId] || {};
+    let correct = 0;
+    a.questions.forEach((q,i) => { if(answers[i]===q.answer) correct++; });
+    const score = Math.round((correct/a.questions.length)*a.points);
+    state.quizResults[assignmentId] = { correct, total:a.questions.length, score };
+    const sub = state.submissions.find(s => s.assignmentId===assignmentId && s.studentId===CURRENT_STUDENT_ID);
+    sub.status = "graded"; sub.score = score;
+    render();
+  },
+  gradeSubmission(subId){
+    const scoreEl = document.getElementById('score-'+subId);
+    const fbEl = document.getElementById('feedback-'+subId);
+    if(!scoreEl || scoreEl.value==='') return;
+    const sub = state.submissions.find(s => s.id===subId);
+    sub.status = "graded"; sub.score = Number(scoreEl.value); sub.feedback = fbEl ? fbEl.value : '';
+    render();
+  },
+  addMaterial(courseId){
+    const el = document.getElementById('new-material');
+    const title = el ? el.value.trim() : '';
+    if(!title) return;
+    state.materials[courseId] = [{ id:'m'+Date.now(), title, type:'Document', date:'Today' }, ...(state.materials[courseId]||[])];
+    render();
+  },
+  setAttendance(courseId, studentId, status){
+    state.attendanceToday[courseId] = Object.assign({}, state.attendanceToday[courseId], { [studentId]: status });
+    render();
+  },
+  postAnnouncement(){
+    const titleEl = document.getElementById('ann-title');
+    const bodyEl = document.getElementById('ann-body');
+    const audEl = document.getElementById('ann-audience');
+    const title = titleEl ? titleEl.value.trim() : '';
+    const body = bodyEl ? bodyEl.value.trim() : '';
+    if(!title || !body) return;
+    const author = state.role==="admin" ? "Admin Office (You)" : "Faculty (You)";
+    state.announcements = [{ id:'n'+Date.now(), title, body, audience: audEl.value, date:"Today", author }, ...state.announcements];
+    render();
+  },
+  sendMessage(){
+    const el = document.getElementById('msg-draft');
+    const text = el ? el.value.trim() : '';
+    if(!text) return;
+    const role = state.role;
+    state.messagesByRole[role].thread.push({ id:Date.now(), from:"me", text, time:"Now" });
+    render();
+    setTimeout(() => {
+      state.messagesByRole[role].thread.push({ id:Date.now()+1, from:"them", text:AUTO_REPLIES[role], time:"Now" });
+      render();
+    }, 700);
+  },
+  toggleUserStatus(userId){
+    const u = state.users.find(u => u.id===userId);
+    u.status = u.status==="active" ? "suspended" : "active";
+    render();
+  },
+  decideEnrollment(reqId, decision){
+    const r = state.enrollmentRequests.find(r => r.id===reqId);
+    r.status = decision;
+    render();
+  },
+};
+
+render();
+</script>
+</body>
+</html>
